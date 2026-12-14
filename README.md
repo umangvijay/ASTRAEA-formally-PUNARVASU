@@ -1,5 +1,9 @@
 # ASTRAEA
 
+**[Live demo · Compare SQL training rewards](https://umangvijay.github.io/ml-Projects/showcase/astraea/)**
+
+Choose sample SQL outcomes to calculate rewards and group-relative advantages without running a database or model.
+
 ASTRAEA is a control plane for autonomous agents. When a workflow pauses for approval or stops midway, operators can inspect recorded events, review the pending action and resume the run.
 
 ## Follow a run
