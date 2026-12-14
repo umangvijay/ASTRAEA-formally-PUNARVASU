@@ -112,18 +112,28 @@ See `docs/RUNBOOK.md` → *Production hardening* for operational detail and all 
 
 ## Evaluation goal and proposed improvements
 
-The heuristic brain (no API key) caps at 75–85%. To reach 90–95%+:
+Compare each optional backend on the same task set. Record the model, configuration and failure cases before drawing conclusions about accuracy.
 
 1. **Vertex on GCloud** (`ASTRAEA_VERTEX_PROJECT`) or a **Gemini Studio key** → VLM + chat
 2. **Optional Claude** (`ASTRAEA_ANTHROPIC_API_KEY`) or **Groq** → extra cloud brains
-3. **Run Ollama locally** (`ollama pull llama3.2`) → offline fallback that always works
-4. **Train on Colab** → `app/model_forge/train.py` for SFT+GRPO on a T4
+3. **Run Ollama locally** (`ollama pull llama3.2`) → local fallback when the model is available
+4. **Train on Colab** → [training script](backend/app/model_forge/train.py) for SFT+GRPO on a T4
 
-## Recommended free HF models
+## Verify SQL scoring
+
+From the repository root, run the same isolated checks as [GitHub Actions](https://github.com/umangvijay/ASTRAEA-formally-PUNARVASU/actions/workflows/unit-tests.yml).
+
+```bash
+PYTHONPATH=backend python3 -m unittest discover -s backend/tests -p 'test_reward_contract.py' -v
+```
+
+The [tests](backend/tests/test_reward_contract.py) compare correct, incorrect and invalid SQL against an in-memory SQLite database and check reward normalization. They require no model download.
+
+## Candidate models on Hugging Face
 
 | Purpose | Model | Why |
 |---|---|---|
-| Vision (OPERATOR) | `Qwen/Qwen2.5-VL-7B-Instruct` | Best open VLM for screen understanding |
+| Vision (OPERATOR) | `Qwen/Qwen2.5-VL-7B-Instruct` | Screen understanding |
 | General chat | `Qwen/Qwen2.5-7B-Instruct` | Strong reasoning, tool calling |
 | SQL specialist | `defog/sqlcoder-7b-2` | Purpose-built for text-to-SQL |
 | STT | `Systran/faster-whisper-base` | Fast, accurate, CPU-friendly |
