@@ -1,10 +1,29 @@
 # ASTRAEA
 
-> **Astraea** — the star-maiden who returned as a constellation. The platform where agent runs that die come back.
+ASTRAEA is a control plane for autonomous agents. When a workflow pauses for approval or stops midway, operators can inspect recorded events, review the pending action and resume the run.
 
+## Follow a run
 
-**Control plane for autonomous agents.** One company, six AI products, one shared brain —
-every product usable solo or fused, everything real-time, nothing hardcoded.
+The [FastAPI runs router](backend/app/api/runs.py) exposes the following authenticated operations. Start in the console, create an account and open Runs to inspect a workflow.
+
+| Action | Endpoint | Purpose |
+| --- | --- | --- |
+| Create | `POST /api/runs` | Submit a goal of 3–2,000 characters. |
+| Inspect | `GET /api/runs/{run_id}?since=0` | Read run state and events after the cursor. |
+| Watch | `GET /api/runs/{run_id}/stream` | Subscribe to server-sent events. |
+| Review | `POST /api/runs/{run_id}/approve` | Respond to a pending approval. |
+| Continue | `POST /api/runs/{run_id}/resume` | Request resumption of a run. |
+
+```mermaid
+flowchart TD
+    A[Console] --> B[Runs API]
+    B --> C[Workflow engine]
+    C --> D[Run state and events]
+    D --> E[Event stream]
+    E --> A
+```
+
+## Platform modules
 
 ```
 ASTRAEA ─┬─ CORE SERVICES ── SENTINEL (LLM firewall) · LOOM (shared context fabric) · PULSE (telemetry bus)
@@ -27,9 +46,10 @@ flowchart TB
 ## Quickstart
 
 ```bash
-python3 main.py                 # full platform — every module heartbeat on
-# `--profile sre` (or all) also boots demo microservices + the detector heartbeat
 python3 main.py --check         # environment report only
+python3 main.py --profile lite  # lightweight startup
+# `--profile sre` (or all) also boots demo microservices + the detector heartbeat
+python3 main.py                 # alternative: start the full platform
 ```
 
 **Feature guides** live in the console itself and on the site: [/docs](frontend/app/docs) —
@@ -90,7 +110,7 @@ See `docs/RUNBOOK.md` → *Production hardening* for operational detail and all 
 - **SOLO/FUSION**: run one module or all — memory is always shared, so switching
   never loses context (Settings → Workspace).
 
-## Improving accuracy to 95%+
+## Evaluation goal and proposed improvements
 
 The heuristic brain (no API key) caps at 75–85%. To reach 90–95%+:
 
