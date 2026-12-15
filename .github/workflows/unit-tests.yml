@@ -28,3 +28,8 @@ jobs:
         env:
           PYTHONPATH: backend
         run: python -m unittest discover -s backend/tests -p 'test_reward_contract.py' -v
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+      - name: Check chat and run reconciliation without services
+        run: node --test frontend/tests/chat-state.test.ts frontend/tests/run-state.test.ts
