@@ -144,3 +144,7 @@ The [tests](backend/tests/test_reward_contract.py) compare correct, incorrect an
 | TTS | `rhasspy/piper-voices` | Lightweight, streaming, many languages |
 | Prompt-injection classifier | `ProtectAI/deberta-v3-prompt-injection` | Detects injections in ms on CPU |
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` | Fast, good quality, CPU |
+
+## License
+
+The [MIT License](LICENSE) covers Umang Vijay’s original code and accompanying documentation. Third-party code, models, datasets, trademarks and other assets retain their respective terms.
