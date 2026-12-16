@@ -81,7 +81,17 @@ def sql_reward(candidate_sql: str, gold_rows: list[list],
             cursor = conn.execute(_clean_sql(candidate_sql))
             if cursor.description is None:
                 return REWARD_INVALID
-            rows = [list(map(str, r)) for r in cursor]
+            # Keep at most the expected number of rows. Still consume the
+            # cursor so a late SQLite error earns INVALID, not VALID_WRONG.
+            rows = []
+            surplus = False
+            for row in cursor:
+                if len(rows) < len(gold_rows):
+                    rows.append(list(row))
+                else:
+                    surplus = True
+            if surplus or len(rows) != len(gold_rows):
+                return REWARD_VALID_WRONG
         except sqlite3.Error:
             return REWARD_INVALID
         return REWARD_CORRECT if rows_match(rows, gold_rows) else REWARD_VALID_WRONG

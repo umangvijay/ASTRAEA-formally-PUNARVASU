@@ -16,20 +16,16 @@ Every number printed is real: dataset sizes, iteration loss, pass rates.
 from __future__ import annotations
 
 import json
-import sqlite3
 import subprocess
 import sys
 import time
+from contextlib import closing
 from pathlib import Path
 
 from app.config import settings
 from app.model_forge.data_gen import SCHEMA_SQL, build_db, generate_tasks, rows_match, training_jsonl, write_jsonl
 
 FORGE_DIR = Path(settings.data_dir) / "forge"
-
-
-def _rows(conn: sqlite3.Connection, sql: str):
-    return [list(map(str, r)) for r in conn.execute(sql).fetchall()]
 
 
 def _ask_mlx(model_path: str, question: str) -> str:
@@ -46,17 +42,17 @@ def _ask_mlx(model_path: str, question: str) -> str:
 
 
 def eval_model(model_path: str, tasks) -> tuple[int, int, list[dict]]:
-    conn = build_db()
-    passed, details = 0, []
-    for t in tasks:
-        ok = False
-        try:
-            sql = _ask_mlx(model_path, t.question)
-            ok = rows_match(_rows(conn, sql), t.expected_rows)
-        except Exception:  # noqa: BLE001 — bad SQL is a failed task, not a crash
+    with closing(build_db()) as conn:
+        passed, details = 0, []
+        for t in tasks:
             ok = False
-        passed += ok
-        details.append({"question": t.question, "passed": ok})
+            try:
+                sql = _ask_mlx(model_path, t.question)
+                ok = rows_match(conn.execute(sql), t.expected_rows)
+            except Exception:  # noqa: BLE001 — bad SQL is a failed task, not a crash
+                ok = False
+            passed += ok
+            details.append({"question": t.question, "passed": ok})
     return passed, len(tasks), details
 
 

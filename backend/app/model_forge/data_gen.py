@@ -11,7 +11,10 @@ from __future__ import annotations
 import json
 import random
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
+
+from .result_rows import rows_match as rows_match
 
 NAMES = ["Asha", "Ravi", "Meera", "John", "Sara", "Arjun", "Priya", "Vikram", "Neha",
          "Karan", "Divya", "Rohit", "Anjali", "Sameer", "Tara", "Nikhil", "Pooja",
@@ -67,7 +70,11 @@ def _rows(conn: sqlite3.Connection, sql: str) -> list[list]:
 
 def generate_tasks(n: int, seed: int = 7) -> list[SqlTask]:
     rng = random.Random(seed)
-    conn = build_db()
+    with closing(build_db()) as conn:
+        return _generate_tasks(conn, n, rng)
+
+
+def _generate_tasks(conn: sqlite3.Connection, n: int, rng: random.Random) -> list[SqlTask]:
     tasks: list[SqlTask] = []
     blueprints = [
         ("How many orders has customer {name} placed?",
@@ -111,11 +118,6 @@ def generate_tasks(n: int, seed: int = 7) -> list[SqlTask]:
     if len(tasks) < n:
         raise RuntimeError(f"generator exhausted: only {len(tasks)} unique tasks possible")
     return tasks
-
-
-def rows_match(a: list[list], b: list[list]) -> bool:
-    norm = lambda rows: sorted(map(lambda r: tuple(str(x).strip().lower() for x in r), rows))
-    return norm(a) == norm(b)
 
 
 def training_jsonl(tasks: list[SqlTask]) -> list[dict]:
