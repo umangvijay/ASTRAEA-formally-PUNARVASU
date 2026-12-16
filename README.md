@@ -1,10 +1,17 @@
 # ASTRAEA
 
-**[Live demo · Compare SQL training rewards](https://umangvijay.github.io/ml-Projects/showcase/astraea/)**
+ASTRAEA is a control plane for autonomous agents. Inspect a live run, review a pending action and resume work from recorded events.
 
-Choose sample SQL outcomes to calculate rewards and group-relative advantages without running a database or model.
+[Start the application](#quickstart) · [Runs API](#follow-a-run) · [Architecture](docs/ARCHITECTURE.md) · [Operations](docs/RUNBOOK.md)
 
-ASTRAEA is a control plane for autonomous agents. When a workflow pauses for approval or stops midway, operators can inspect recorded events, review the pending action and resume the run.
+## Choose what to explore
+
+| Experience | What you’ll see |
+| --- | --- |
+| **[Full application](#quickstart)** | The project’s [frontend](frontend/) and FastAPI backend. Start them locally to explore the console, run history and approval workflow. |
+| **[SQL reward calculator on GitHub Pages](https://umangvijay.github.io/ml-Projects/showcase/astraea/)** | A standalone teaching example for Model Forge. It runs in the browser, without the application’s 3D interface, backend, SQL engine or model. |
+
+In the calculator, compare the three default attempts. Rewards of 1.0, 0.2 and 0.0 give a mean of 0.4. Change one outcome and watch how the relative advantage changes for **all three** attempts.
 
 ## Follow a run
 
@@ -49,22 +56,16 @@ flowchart TB
 
 ## Quickstart
 
+From the project root, check the environment first. Resolve any missing prerequisites before starting the lightweight profile.
+
 ```bash
-python3 main.py --check         # environment report only
-python3 main.py --profile lite  # lightweight startup
-# `--profile sre` (or all) also boots demo microservices + the detector heartbeat
-python3 main.py                 # alternative: start the full platform
+python3 main.py --check
+python3 main.py --profile lite
 ```
 
-**Feature guides** live in the console itself and on the site: [/docs](frontend/app/docs) —
-one page per feature (what it's for, how it works, how to use it): Fusion, Runs,
-Memory, Sentinel, MEDIC, SHIELD, OPERATOR, VAANI, FORGE, MODEL-FORGE, Settings/Vault.
+The first launch creates a Python environment and installs frontend dependencies. Once the servers are ready, open [localhost:3000](http://localhost:3000), create a local account and open **Runs** in the console. See the [feature guides](frontend/app/docs) for the other modules.
 
-Then open **http://localhost:3000** → create an account → console.
-
-First run auto-creates the Python venv and installs frontend deps. API keys are **not
-required** — add the free ones (see `.env.example`) to raise quality further.
-Operations: **[docs/RUNBOOK.md](docs/RUNBOOK.md)**.
+To start the full platform instead, stop the lightweight process and run `python3 main.py`. The `--profile sre` option also starts demo services and a detector heartbeat. You can start without provider keys. Leave paid integrations unconfigured.
 
 ## Status
 
